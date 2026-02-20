@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-light)">
+    <meta name="theme-color" content="#1a1a2e" media="(prefers-color-dark)">
+    <title>PG Chat - Universal AI Interface</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-light)">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-dark)">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; }
+        body { min-height: 100vh; min-height: 100dvh; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Markdown Styles */
+        .markdown-content h1 { font-size: 1.5rem; font-weight: 700; margin: 1rem 0 0.5rem; }
+        .markdown-content h2 { font-size: 1.25rem; font-weight: 600; margin: 0.875rem 0 0.5rem; }
+        .markdown-content h3 { font-size: 1.125rem; font-weight: 600; margin: 0.75rem 0 0.5rem; }
+        .markdown-content p { margin: 0.5rem 0; line-height: 1.7; }
+        .markdown-content ul, .markdown-content ol { margin: 0.5rem 0; padding-left: 1.5rem; }
+        .markdown-content li { margin: 0.25rem 0; }
+        .markdown-content code { background: #f1f5f9; padding: 0.125rem 0.375rem; border-radius: 0.25rem; font-size: 0.875em; font-family: 'Monaco', 'Menlo', monospace; }
+        .dark .markdown-content code { background: #1e293b; }
+        .markdown-content pre { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem; overflow-x: auto; margin: 0.75rem 0; }
+        .dark .markdown-content pre { background: #0f172a; border-color: #334155; }
+        .markdown-content pre code { background: none; padding: 0; }
+        .markdown-content blockquote { border-left: 4px solid #e2e8f0; padding-left: 1rem; margin: 0.75rem 0; color: #64748b; }
+        .dark .markdown-content blockquote { border-color: #475569; color: #94a3b8; }
+        .markdown-content table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; }
+        .markdown-content th, .markdown-content td { border: 1px solid #e2e8f0; padding: 0.5rem; text-align: left; }
+        .dark .markdown-content th, .dark .markdown-content td { border-color: #334155; }
+        .markdown-content th { background: #f8fafc; font-weight: 600; }
+        .dark .markdown-content th { background: #1e293b; }
+        
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideInLeft { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+        @keyframes slideOutLeft { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        @keyframes typing { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-4px); } }
+        
+        .animate-fadeIn { animation: fadeIn 0.3s ease-out; }
+        .animate-slideInLeft { animation: slideInLeft 0.3s ease-out; }
+        .animate-slideOutLeft { animation: slideOutLeft 0.3s ease-out; }
+        
+        .typing-dot { display: inline-block; width: 6px; height: 6px; background: currentColor; border-radius: 50%; animation: typing 1.4s infinite; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        /* Sidebar Overlay */
+        .sidebar-overlay { background: rgba(0,0,0,0.5); backdrop-filter: blur(2px); }
+        
+        /* Input Focus States */
+        .input-focus-ring:focus-within { box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3); }
+        
+        /* Glass Effect */
+        .glass { background: rgba(255,255,255,0.8); backdrop-filter: blur(10px); }
+        .dark .glass { background: rgba(15,23,42,0.8); }
+        
+        /* Loading Spinner */
+        .spinner { border: 3px solid #f3f4f6; border-top: 3px solid #3b82f6; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* Code Block Copy Button */
+        .code-block-wrapper { position: relative; }
+        .code-copy-btn { position: absolute; top: 0.5rem; right: 0.5rem; opacity: 0; transition: opacity 0.2s; }
+        .code-block-wrapper:hover .code-copy-btn { opacity: 1; }
+        
+        /* Mobile Keyboard Fix */
+        .keyboard-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+        
+        /* Prevent text selection on UI elements */
+        .no-select { user-select: none; -webkit-user-select: none; }
+        
+        /* Smooth transitions */
+        .transition-all-200 { transition: all 0.2s ease; }
+        
+        /* Message bubble styles */
+        .user-message { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+        .ai-message { background: #f8fafc; }
+        .dark .ai-message { background: #1e293b; }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8' },
+                        dark: { bg: '#0f172a', sidebar: '#1e293b', card: '#334155' }
+                    }
+                }
+            }
+        }
+    </script>
+<base target="_blank">
+</head>
+<body class="bg-gray-50 dark:bg-dark-bg text-gray-900 dark:text-gray-100 transition-colors duration-300">
+    <!-- Loading Screen -->
+    <div id="loading" class="fixed inset-0 z-[9999] bg-white dark:bg-dark-bg flex flex-col items-center justify-center">
+        <div class="spinner mb-4"></div>
+        <p class="text-gray-600 dark:text-gray-400 font-medium">Loading PG Chat...</p>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-dark-sidebar rounded-2xl shadow-2xl max-w-md w-full p-6 animate-fadeIn">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl mx-auto mb-4 flex items-center justify-center">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                </div>
+                <h2 class="text-2xl font-bold mb-1">Welcome to PG Chat</h2>
+                <p class="text-gray-500 dark:text-gray-400 text-sm">Your Universal AI Companion</p>
+            </div>
+            
+            <div id="authTabs" class="flex mb-6 bg-gray-100 dark:bg-dark-card rounded-lg p-1">
+                <button onclick="switchAuthTab('login')" id="loginTab" class="flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all bg-white dark:bg-dark-sidebar shadow-sm">Sign In</button>
+                <button onclick="switchAuthTab('signup')" id="signupTab" class="flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all text-gray-500">Sign Up</button>
+            </div>
+            
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Email</label>
+                    <input type="email" id="loginEmail" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-dark-card focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all" placeholder="your@email.com">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Password</label>
+                    <input type="password" id="loginPassword" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-dark-card focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all" placeholder="••••••••">
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors">Sign In</button>
+            </form>
+            
+            <form id="signupForm" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Full Name</label>
+                    <input type="text" id="signupName" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-dark-card focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all" placeholder="John Doe">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Email</label>
+                    <input type="email" id="signupEmail" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-dark-card focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all" placeholder="your@email.com">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Password</label>
+                    <input type="password" id="signupPassword" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-dark-card focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all" placeholder="••••••••">
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-lg font-medium transition-all">Create Account</button>
+            </form>
+            
+            <div class="mt-4 text-center">
+                <button onclick="skipAuth()" class="text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 underline">Continue as Guest</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-dark-sidebar rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto animate-fadeIn">
+            <div class="sticky top-0 bg-white dark:bg-dark-sidebar border-b border-gray-200 dark:border-gray-700 p-4 flex items-center justify-between">
+                <h2 class="text-xl font-bold">Settings</h2>
+                <button onclick="closeSettings()" class="p-2 hover:bg-gray-100 dark:hover:bg-dark-card rounded-lg transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-6">
+                <!-- API Settings -->
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">API Configuration</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">OpenRouter API Key</label>
+                            <div class="relative">
+                                <input type="password" id="apiKey" class="w-full px-4 py-2 pr-10 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-dark-card focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all" placeholder="sk-or-v1-...">
+                                <button onclick="toggleApiKeyVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                                    <svg id="eyeIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                </button>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Get your key from <a href="https://openrouter.ai/keys" target="_blank" class="text-blue-500 hover:underline">openrouter.ai/keys</a></p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Model</label>
+                            <select id="modelSelect" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-dark-card focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all">
+                                <option value="deepseek/deepseek-r1:free">DeepSeek R1 (Free)</option>
+                                <option value="deepseek/deepseek-chat:free">DeepSeek Chat (Free)</option>
+                                <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B (Free)</option>
+                                <option value="google/gemini-2.0-flash-exp:free">Gemini 2.0 Flash (Free)</option>
+                                <option value="google/gemini-2.0-flash-thinking-exp:free">Gemini 2.0 Flash Thinking (Free)</option>
+                                <option value="nvidia/llama-3.1-nemotron-70b-instruct:free">Nemotron 70B (Free)</option>
+                                <option value="qwen/qwen-2.5-72b-instruct:free">Qwen 2.5 72B (Free)</option>
+                                <option value="huggingfaceh4/zephyr-7b-beta:free">Zephyr 7B (Free)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- System Prompt -->
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">System Prompt</h3>
+                    <div class="flex gap-2 mb-2">
+                        <button onclick="setSystemPromptScope('global')" id="globalPromptBtn" class="px-3 py-1 text-xs rounded-full bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 font-medium">Global</button>
+                        <button onclick="setSystemPromptScope('chat')" id="chatPromptBtn" class="px-3 py-1 text-xs rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 font-medium">This Chat Only</button>
+                    </div>
+                    <textarea id="systemPrompt" rows="4" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-dark-card focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all resize-none" placeholder="You are a helpful AI assistant..."></textarea>
+                </div>
+                
+                <!-- Appearance -->
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Appearance</h3>
+                    <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-dark-card rounded-lg">
+                        <div class="flex items-center gap-3">
+                            <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                            <span class="font-medium">Dark Mode</span>
+                        </div>
+                        <button onclick="toggleDarkMode()" id="darkModeToggle" class="relative w-12 h-6 bg-gray-300 dark:bg-blue-600 rounded-full transition-colors">
+                            <span class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform dark:translate-x-6"></span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Account -->
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Account</h3>
+                    <div id="userInfo" class="p-3 bg-gray-50 dark:bg-dark-card rounded-lg mb-3 hidden">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold" id="userAvatar">U</div>
+                            <div>
+                                <p class="font-medium" id="userName">User</p>
+                                <p class="text-sm text-gray-500" id="userEmail">user@email.com</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="w-full py-2 border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors font-medium">Sign Out</button>
+                </div>
+                
+                <!-- Data Management -->
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Data</h3>
+                    <button onclick="clearAllData()" class="w-full py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-dark-card transition-colors font-medium">Clear All Data</button>
+                </div>
+            </div>
+            <div class="sticky bottom-0 bg-white dark:bg-dark-sidebar border-t border-gray-200 dark:border-gray-700 p-4">
+                <button onclick="saveSettings()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rename Chat Modal -->
+    <div id="renameModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-dark-sidebar rounded-2xl shadow-2xl max-w-sm w-full p-6 animate-fadeIn">
+            <h3 class="text-lg font-bold mb-4">Rename Chat</h3>
+            <input type="text" id="renameInput" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-dark-card focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all mb-4" placeholder="Chat name">
+            <div class="flex gap-3">
+                <button onclick="closeRenameModal()" class="flex-1 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-100 dark:hover:bg-dark-card transition-colors">Cancel</button>
+                <button onclick="confirmRename()" class="flex-1 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">Rename</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="flex min-h-screen min-h-[100dvh]">
+        <!-- Sidebar Overlay (Mobile) -->
+        <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 z-20 sidebar-overlay hidden lg:hidden"></div>
+        
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-72 bg-white dark:bg-dark-sidebar border-r border-gray-200 dark:border-gray-700 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col">
+            <!-- Sidebar Header -->
+            <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+                <button onclick="newChat()" class="w-full flex items-center gap-3 px-4 py-3 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-all font-medium">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    New Chat
+                </button>
+            </div>
+            
+            <!-- Chat History -->
+            <div id="chatHistory" class="flex-1 overflow-y-auto p-2 space-y-1">
+                <!-- Chat items will be rendered here -->
+            </div>
+            
+            <!-- Sidebar Footer -->
+            <div class="p-4 border-t border-gray-200 dark:border-gray-700 space-y-2">
+                <button onclick="openSettings()" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-dark-card transition-colors text-left">
+                    <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span>Settings</span>
+                </button>
+                <button onclick="toggleDarkMode()" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-dark-card transition-colors text-left lg:hidden">
+                    <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                    <span>Dark Mode</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col min-w-0 bg-gray-50 dark:bg-dark-bg">
+            <!-- Header -->
+            <header class="sticky top-0 z-10 glass border-b border-gray-200 dark:border-gray-700 px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 -ml-2 hover:bg-gray-100 dark:hover:bg-dark-card rounded-lg transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                        </div>
+                        <span class="font-bold text-lg">PG Chat</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleDarkMode()" class="hidden lg:flex p-2 hover:bg-gray-100 dark:hover:bg-dark-card rounded-lg transition-colors">
+                        <svg id="headerDarkIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                    </button>
+                    <button onclick="openSettings()" class="p-2 hover:bg-gray-100 dark:hover:bg-dark-card rounded-lg transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Chat Messages Area -->
+            <div id="chatContainer" class="flex-1 overflow-y-auto p-4 space-y-6">
+                <!-- Welcome Screen -->
+                <div id="welcomeScreen" class="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
+                    <div class="w-24 h-24 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 rounded-3xl mb-6 flex items-center justify-center shadow-2xl shadow-blue-500/20">
+                        <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                    </div>
+                    <h1 class="text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Welcome to PG Chat</h1>
+                    <p class="text-gray-500 dark:text-gray-400 max-w-md mb-8">Your universal AI companion. Ask anything, get intelligent responses powered by cutting-edge models.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg w-full">
+                        <button onclick="sendQuickPrompt('Explain quantum computing in simple terms')" class="p-4 bg-white dark:bg-dark-sidebar rounded-xl border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 hover:shadow-lg transition-all text-left group">
+                            <div class="text-2xl mb-2">⚛️</div>
+                            <div class="font-medium group-hover:text-blue-600 transition-colors">Explain quantum computing</div>
+                            <div class="text-sm text-gray-500">In simple terms</div>
+                        </button>
+                        <button onclick="sendQuickPrompt('Write a Python function to sort a list')" class="p-4 bg-white dark:bg-dark-sidebar rounded-xl border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 hover:shadow-lg transition-all text-left group">
+                            <div class="text-2xl mb-2">💻</div>
+                            <div class="font-medium group-hover:text-blue-600 transition-colors">Code with me</div>
+                            <div class="text-sm text-gray-500">Python, JS, and more</div>
+                        </button>
+                        <button onclick="sendQuickPrompt('Help me write a professional email')" class="p-4 bg-white dark:bg-dark-sidebar rounded-xl border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 hover:shadow-lg transition-all text-left group">
+                            <div class="text-2xl mb-2">✉️</div>
+                            <div class="font-medium group-hover:text-blue-600 transition-colors">Draft an email</div>
+                            <div class="text-sm text-gray-500">Professional writing</div>
+                        </button>
+                        <button onclick="sendQuickPrompt('What are the latest AI developments?')" class="p-4 bg-white dark:bg-dark-sidebar rounded-xl border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 hover:shadow-lg transition-all text-left group">
+                            <div class="text-2xl mb-2">🤖</div>
+                            <div class="font-medium group-hover:text-blue-600 transition-colors">AI News & Trends</div>
+                            <div class="text-sm text-gray-500">Stay updated</div>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Messages will be rendered here -->
+                <div id="messagesArea" class="hidden space-y-6 max-w-4xl mx-auto"></div>
+            </div>
+
+            <!-- Input Area -->
+            <div id="inputArea" class="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-dark-bg p-4 keyboard-safe">
+                <div class="max-w-4xl mx-auto">
+                    <div class="relative input-focus-ring rounded-2xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-dark-sidebar transition-all">
+                        <textarea id="messageInput" rows="1" class="w-full px-4 py-3 pr-14 bg-transparent resize-none outline-none max-h-32" placeholder="Message PG Chat..." onkeydown="handleInputKeydown(event)" oninput="autoResize(this)"></textarea>
+                        <button onclick="sendMessage()" id="sendBtn" class="absolute right-2 bottom-2 p-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 dark:disabled:bg-gray-600 text-white rounded-xl transition-all disabled:cursor-not-allowed">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                        </button>
+                    </div>
+                    <p class="text-center text-xs text-gray-400 mt-2">PG Chat uses AI. Verify important information.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ==================== STATE MANAGEMENT ====================
+        const state = {
+            currentChatId: null,
+            chats: [],
+            settings: {
+                apiKey: '',
+                model: 'deepseek/deepseek-r1:free',
+                darkMode: false,
+                globalSystemPrompt: 'You are a helpful AI assistant.',
+                currentChatSystemPrompt: null
+            },
+            user: null,
+            isStreaming: false,
+            systemPromptScope: 'global',
+            renameChatId: null
+        };
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromStorage();
+            applyTheme();
+            renderChatHistory();
+            setupEventListeners();
+            checkAuth();
+            
+            // Hide loading screen
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+            }, 500);
+        });
+
+        function setupEventListeners() {
+            // Auth forms
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('signupForm').addEventListener('submit', handleSignup);
+            
+            // Close modals on escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeSettings();
+                    closeRenameModal();
+                }
+            });
+            
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                if (window.innerWidth >= 1024) {
+                    document.getElementById('sidebarOverlay').classList.add('hidden');
+                }
+            });
+        }
+
+        // ==================== STORAGE ====================
+        function loadFromStorage() {
+            try {
+                const savedChats = localStorage.getItem('pgchat_chats');
+                const savedSettings = localStorage.getItem('pgchat_settings');
+                const savedUser = localStorage.getItem('pgchat_user');
+                
+                if (savedChats) state.chats = JSON.parse(savedChats);
+                if (savedSettings) state.settings = { ...state.settings, ...JSON.parse(savedSettings) };
+                if (savedUser) state.user = JSON.parse(savedUser);
+            } catch (e) {
+                console.error('Error loading from storage:', e);
+            }
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem('pgchat_chats', JSON.stringify(state.chats));
+                localStorage.setItem('pgchat_settings', JSON.stringify(state.settings));
+                if (state.user) localStorage.setItem('pgchat_user', JSON.stringify(state.user));
+            } catch (e) {
+                console.error('Error saving to storage:', e);
+            }
+        }
+
+        // ==================== AUTH ====================
+        function checkAuth() {
+            if (!state.user) {
+                showAuthModal();
+            } else {
+                updateUserUI();
+            }
+        }
+
+        function showAuthModal() {
+            document.getElementById('authModal').classList.remove('hidden');
+            document.getElementById('authModal').classList.add('flex');
+        }
+
+        function hideAuthModal() {
+            document.getElementById('authModal').classList.add('hidden');
+            document.getElementById('authModal').classList.remove('flex');
+        }
+
+        function switchAuthTab(tab) {
+            const loginTab = document.getElementById('loginTab');
+            const signupTab = document.getElementById('signupTab');
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            
+            if (tab === 'login') {
+                loginTab.classList.add('bg-white', 'dark:bg-dark-sidebar', 'shadow-sm');
+                loginTab.classList.remove('text-gray-500');
+                signupTab.classList.remove('bg-white', 'dark:bg-dark-sidebar', 'shadow-sm');
+                signupTab.classList.add('text-gray-500');
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+            } else {
+                signupTab.classList.add('bg-white', 'dark:bg-dark-sidebar', 'shadow-sm');
+                signupTab.classList.remove('text-gray-500');
+                loginTab.classList.remove('bg-white', 'dark:bg-dark-sidebar', 'shadow-sm');
+                loginTab.classList.add('text-gray-500');
+                signupForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!email || !password) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            // Simple mock login (in real app, this would validate against a server)
+            state.user = {
+                name: email.split('@')[0],
+                email: email,
+                id: Date.now().toString()
+            };
+            
+            saveToStorage();
+            updateUserUI();
+            hideAuthModal();
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            
+            if (!name || !email || !password) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            state.user = {
+                name: name,
+                email: email,
+                id: Date.now().toString()
+            };
+            
+            saveToStorage();
+            updateUserUI();
+            hideAuthModal();
+        }
+
+        function skipAuth() {
+            state.user = {
+                name: 'Guest',
+                email: 'guest@pgchat.com',
+                id: 'guest-' + Date.now().toString()
+            };
+            saveToStorage();
+            updateUserUI();
+            hideAuthModal();
+        }
+
+        function logout() {
+            state.user = null;
+            localStorage.removeItem('pgchat_user');
+            closeSettings();
+            showAuthModal();
+        }
+
+        function updateUserUI() {
+            if (state.user) {
+                document.getElementById('userInfo').classList.remove('hidden');
+                document.getElementById('userName').textContent = state.user.name;
+                document.getElementById('userEmail').textContent = state.user.email;
+                document.getElementById('userAvatar').textContent = state.user.name.charAt(0).toUpperCase();
+            }
+        }
+
+        // ==================== THEME ====================
+        function applyTheme() {
+            if (state.settings.darkMode) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleDarkMode() {
+            state.settings.darkMode = !state.settings.darkMode;
+            applyTheme();
+            saveToStorage();
+        }
+
+        // ==================== SIDEBAR ====================
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            
+            if (sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // ==================== CHAT MANAGEMENT ====================
+        function newChat() {
+            const chatId = Date.now().toString();
+            const newChat = {
+                id: chatId,
+                title: 'New Chat',
+                messages: [],
+                createdAt: Date.now(),
+                systemPrompt: null
+            };
+            
+            state.chats.unshift(newChat);
+            state.currentChatId = chatId;
+            state.settings.currentChatSystemPrompt = null;
+            
+            saveToStorage();
+            renderChatHistory();
+            loadChat(chatId);
+            
+            if (window.innerWidth < 1024) {
+                toggleSidebar();
+            }
+        }
+
+        function loadChat(chatId) {
+            state.currentChatId = chatId;
+            const chat = state.chats.find(c => c.id === chatId);
+            
+            if (!chat) return;
+            
+            state.settings.currentChatSystemPrompt = chat.systemPrompt;
+            
+            const welcomeScreen = document.getElementById('welcomeScreen');
+            const messagesArea = document.getElementById('messagesArea');
+            
+            if (chat.messages.length === 0) {
+                welcomeScreen.classList.remove('hidden');
+                messagesArea.classList.add('hidden');
+            } else {
+                welcomeScreen.classList.add('hidden');
+                messagesArea.classList.remove('hidden');
+                renderMessages(chat.messages);
+            }
+            
+            renderChatHistory();
+        }
+
+        function renderChatHistory() {
+            const container = document.getElementById('chatHistory');
+            container.innerHTML = '';
+            
+            state.chats.forEach(chat => {
+                const isActive = chat.id === state.currentChatId;
+                const item = document.createElement('div');
+                item.className = `group flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer transition-all ${
+                    isActive 
+                        ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400' 
+                        : 'hover:bg-gray-100 dark:hover:bg-dark-card text-gray-700 dark:text-gray-300'
+                }`;
+                item.onclick = (e) => {
+                    if (!e.target.closest('.chat-actions')) {
+                        loadChat(chat.id);
+                        if (window.innerWidth < 1024) toggleSidebar();
+                    }
+                };
+                
+                item.innerHTML = `
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                    <span class="flex-1 truncate text-sm font-medium">${escapeHtml(chat.title)}</span>
+                    <div class="chat-actions hidden group-hover:flex items-center gap-1">
+                        <button onclick="renameChat('${chat.id}')" class="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded transition-colors" title="Rename">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                        </button>
+                        <button onclick="deleteChat('${chat.id}')" class="p-1 hover:bg-red-100 dark:hover:bg-red-900/30 hover:text-red-600 rounded transition-colors" title="Delete">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(item);
+            });
+        }
+
+        function deleteChat(chatId) {
+            if (!confirm('Are you sure you want to delete this chat?')) return;
+            
+            state.chats = state.chats.filter(c => c.id !== chatId);
+            
+            if (state.currentChatId === chatId) {
+                state.currentChatId = null;
+                document.getElementById('welcomeScreen').classList.remove('hidden');
+                document.getElementById('messagesArea').classList.add('hidden');
+            }
+            
+            saveToStorage();
+            renderChatHistory();
+        }
+
+        function renameChat(chatId) {
+            state.renameChatId = chatId;
+            const chat = state.chats.find(c => c.id === chatId);
+            if (chat) {
+                document.getElementById('renameInput').value = chat.title;
+                document.getElementById('renameModal').classList.remove('hidden');
+                document.getElementById('renameModal').classList.add('flex');
+                document.getElementById('renameInput').focus();
+            }
+        }
+
+        function closeRenameModal() {
+            document.getElementById('renameModal').classList.add('hidden');
+            document.getElementById('renameModal').classList.remove('flex');
+            state.renameChatId = null;
+        }
+
+        function confirmRename() {
+            const newTitle = document.getElementById('renameInput').value.trim();
+            if (newTitle && state.renameChatId) {
+                const chat = state.chats.find(c => c.id === state.renameChatId);
+                if (chat) {
+                    chat.title = newTitle;
+                    saveToStorage();
+                    renderChatHistory();
+                }
+            }
+            closeRenameModal();
+        }
+
+        // ==================== MESSAGING ====================
+        function sendQuickPrompt(prompt) {
+            document.getElementById('messageInput').value = prompt;
+            sendMessage();
+        }
+
+        function handleInputKeydown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 128) + 'px';
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message || state.isStreaming) return;
+            
+            if (!state.settings.apiKey) {
+                alert('Please set your OpenRouter API key in Settings');
+                openSettings();
+                return;
+            }
+            
+            // Create new chat if none selected
+            if (!state.currentChatId) {
+                newChat();
+            }
+            
+            const chat = state.chats.find(c => c.id === state.currentChatId);
+            if (!chat) return;
+            
+            // Update chat title from first message
+            if (chat.messages.length === 0) {
+                chat.title = message.substring(0, 30) + (message.length > 30 ? '...' : '');
+                renderChatHistory();
+            }
+            
+            // Add user message
+            const userMessage = {
+                role: 'user',
+                content: message,
+                timestamp: Date.now()
+            };
+            chat.messages.push(userMessage);
+            
+            // Clear input
+            input.value = '';
+            input.style.height = 'auto';
+            
+            // Show messages area
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('messagesArea').classList.remove('hidden');
+            
+            renderMessages(chat.messages);
+            saveToStorage();
+            
+            // Send to API
+            await streamResponse(chat);
+        }
+
+        function renderMessages(messages) {
+            const container = document.getElementById('messagesArea');
+            container.innerHTML = '';
+            
+            messages.forEach((msg, index) => {
+                const isUser = msg.role === 'user';
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `flex ${isUser ? 'justify-end' : 'justify-start'} animate-fadeIn`;
+                
+                const content = isUser 
+                    ? escapeHtml(msg.content)
+                    : renderMarkdown(msg.content);
+                
+                messageDiv.innerHTML = `
+                    <div class="flex ${isUser ? 'flex-row-reverse' : 'flex-row'} items-start gap-3 max-w-[90%] md:max-w-[80%]">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
+                            isUser 
+                                ? 'bg-gradient-to-br from-blue-500 to-purple-600' 
+                                : 'bg-gray-200 dark:bg-dark-card'
+                        }">
+                            ${isUser 
+                                ? `<span class="text-white text-sm font-bold">${state.user ? state.user.name.charAt(0).toUpperCase() : 'U'}</span>`
+                                : `<svg class="w-4 h-4 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`
+                            }
+                        </div>
+                        <div class="${isUser 
+                            ? 'user-message text-white' 
+                            : 'ai-message text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700'
+                        } rounded-2xl px-4 py-3 ${isUser ? '' : 'markdown-content'}">
+                            ${content}
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(messageDiv);
+            });
+            
+            // Scroll to bottom
+            container.scrollTop = container.scrollHeight;
+            
+            // Highlight code blocks
+            container.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+        }
+
+        function renderMarkdown(content) {
+            if (!content) return '';
+            try {
+                const html = marked.parse(content);
+                return html;
+            } catch (e) {
+                return escapeHtml(content);
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ==================== STREAMING ====================
+        async function streamResponse(chat) {
+            state.isStreaming = true;
+            document.getElementById('sendBtn').disabled = true;
+            
+            // Add typing indicator
+            const container = document.getElementById('messagesArea');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typingIndicator';
+            typingDiv.className = 'flex justify-start animate-fadeIn';
+            typingDiv.innerHTML = `
+                <div class="flex flex-row items-start gap-3">
+                    <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-dark-card flex items-center justify-center flex-shrink-0">
+                        <svg class="w-4 h-4 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <div class="ai-message text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700 rounded-2xl px-4 py-3">
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                    </div>
+                </div>
+            `;
+            container.appendChild(typingDiv);
+            container.scrollTop = container.scrollHeight;
+            
+            // Prepare messages
+            const systemPrompt = state.systemPromptScope === 'chat' && chat.systemPrompt 
+                ? chat.systemPrompt 
+                : state.settings.globalSystemPrompt;
+            
+            const messages = [
+                { role: 'system', content: systemPrompt },
+                ...chat.messages.map(m => ({ role: m.role, content: m.content }))
+            ];
+            
+            try {
+                const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${state.settings.apiKey}`,
+                        'HTTP-Referer': window.location.href,
+                        'X-Title': 'PG Chat'
+                    },
+                    body: JSON.stringify({
+                        model: state.settings.model,
+                        messages: messages,
+                        stream: true
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                // Remove typing indicator
+                typingDiv.remove();
+                
+                // Create AI message element
+                const aiMessageDiv = document.createElement('div');
+                aiMessageDiv.className = 'flex justify-start animate-fadeIn';
+                aiMessageDiv.innerHTML = `
+                    <div class="flex flex-row items-start gap-3 max-w-[90%] md:max-w-[80%]">
+                        <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-dark-card flex items-center justify-center flex-shrink-0">
+                            <svg class="w-4 h-4 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        </div>
+                        <div id="streamingContent" class="ai-message text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700 rounded-2xl px-4 py-3 markdown-content"></div>
+                    </div>
+                `;
+                container.appendChild(aiMessageDiv);
+                
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let fullContent = '';
+                
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    
+                    const chunk = decoder.decode(value);
+                    const lines = chunk.split('\n');
+                    
+                    for (const line of lines) {
+                        if (line.startsWith('data: ')) {
+                            const data = line.slice(6);
+                            if (data === '[DONE]') continue;
+                            
+                            try {
+                                const parsed = JSON.parse(data);
+                                const content = parsed.choices?.[0]?.delta?.content;
+                                if (content) {
+                                    fullContent += content;
+                                    document.getElementById('streamingContent').innerHTML = renderMarkdown(fullContent);
+                                    container.scrollTop = container.scrollHeight;
+                                    
+                                    // Highlight code blocks
+                                    document.querySelectorAll('#streamingContent pre code').forEach((block) => {
+                                        hljs.highlightElement(block);
+                                    });
+                                }
+                            } catch (e) {
+                                // Ignore parse errors
+                            }
+                        }
+                    }
+                }
+                
+                // Add to chat history
+                chat.messages.push({
+                    role: 'assistant',
+                    content: fullContent,
+                    timestamp: Date.now()
+                });
+                
+                saveToStorage();
+                
+            } catch (error) {
+                console.error('Streaming error:', error);
+                typingDiv.remove();
+                
+                // Show error message
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'flex justify-start animate-fadeIn';
+                errorDiv.innerHTML = `
+                    <div class="flex flex-row items-start gap-3 max-w-[90%] md:max-w-[80%]">
+                        <div class="w-8 h-8 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <div class="bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800 rounded-2xl px-4 py-3">
+                            Error: ${error.message}. Please check your API key and try again.
+                        </div>
+                    </div>
+                `;
+                container.appendChild(errorDiv);
+                container.scrollTop = container.scrollHeight;
+            } finally {
+                state.isStreaming = false;
+                document.getElementById('sendBtn').disabled = false;
+            }
+        }
+
+        // ==================== SETTINGS ====================
+        function openSettings() {
+            document.getElementById('apiKey').value = state.settings.apiKey;
+            document.getElementById('modelSelect').value = state.settings.model;
+            document.getElementById('systemPrompt').value = state.systemPromptScope === 'global' 
+                ? state.settings.globalSystemPrompt 
+                : (state.chats.find(c => c.id === state.currentChatId)?.systemPrompt || state.settings.globalSystemPrompt);
+            
+            setSystemPromptScope(state.systemPromptScope);
+            
+            document.getElementById('settingsModal').classList.remove('hidden');
+            document.getElementById('settingsModal').classList.add('flex');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.add('hidden');
+            document.getElementById('settingsModal').classList.remove('flex');
+        }
+
+        function saveSettings() {
+            state.settings.apiKey = document.getElementById('apiKey').value.trim();
+            state.settings.model = document.getElementById('modelSelect').value;
+            
+            const prompt = document.getElementById('systemPrompt').value.trim();
+            if (state.systemPromptScope === 'global') {
+                state.settings.globalSystemPrompt = prompt || 'You are a helpful AI assistant.';
+            } else if (state.currentChatId) {
+                const chat = state.chats.find(c => c.id === state.currentChatId);
+                if (chat) {
+                    chat.systemPrompt = prompt;
+                }
+            }
+            
+            saveToStorage();
+            closeSettings();
+        }
+
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('apiKey');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function setSystemPromptScope(scope) {
+            state.systemPromptScope = scope;
+            const globalBtn = document.getElementById('globalPromptBtn');
+            const chatBtn = document.getElementById('chatPromptBtn');
+            
+            if (scope === 'global') {
+                globalBtn.classList.add('bg-blue-100', 'dark:bg-blue-900', 'text-blue-700', 'dark:text-blue-300');
+                globalBtn.classList.remove('bg-gray-100', 'dark:bg-gray-700', 'text-gray-600', 'dark:text-gray-400');
+                chatBtn.classList.remove('bg-blue-100', 'dark:bg-blue-900', 'text-blue-700', 'dark:text-blue-300');
+                chatBtn.classList.add('bg-gray-100', 'dark:bg-gray-700', 'text-gray-600', 'dark:text-gray-400');
+                document.getElementById('systemPrompt').value = state.settings.globalSystemPrompt;
+            } else {
+                chatBtn.classList.add('bg-blue-100', 'dark:bg-blue-900', 'text-blue-700', 'dark:text-blue-300');
+                chatBtn.classList.remove('bg-gray-100', 'dark:bg-gray-700', 'text-gray-600', 'dark:text-gray-400');
+                globalBtn.classList.remove('bg-blue-100', 'dark:bg-blue-900', 'text-blue-700', 'dark:text-blue-300');
+                globalBtn.classList.add('bg-gray-100', 'dark:bg-gray-700', 'text-gray-600', 'dark:text-gray-400');
+                const chat = state.chats.find(c => c.id === state.currentChatId);
+                document.getElementById('systemPrompt').value = chat?.systemPrompt || state.settings.globalSystemPrompt;
+            }
+        }
+
+        function clearAllData() {
+            if (!confirm('Are you sure? This will delete all chats and settings. This cannot be undone.')) return;
+            
+            localStorage.removeItem('pgchat_chats');
+            localStorage.removeItem('pgchat_settings');
+            localStorage.removeItem('pgchat_user');
+            
+            state.chats = [];
+            state.currentChatId = null;
+            state.user = null;
+            state.settings = {
+                apiKey: '',
+                model: 'deepseek/deepseek-r1:free',
+                darkMode: false,
+                globalSystemPrompt: 'You are a helpful AI assistant.',
+                currentChatSystemPrompt: null
+            };
+            
+            applyTheme();
+            renderChatHistory();
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+            document.getElementById('messagesArea').classList.add('hidden');
+            closeSettings();
+            showAuthModal();
+        }
+    </script>
+</body>
+</html>
